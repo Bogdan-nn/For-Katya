@@ -116,5 +116,138 @@ function render(){
   requestAnimationFrame(render);
 }
 </script>
+  <div class="modal-backdrop" id="flowerPopup" style="z-index:95;background:#080104;">
+    <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Для Кати ❤️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(circle at center,#16040d 0%,#030102 100%);color:#ff4d94;font-family:'Courier New',monospace;overflow:hidden;height:100vh;width:100vw;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none}
+#particles{position:fixed;inset:0;pointer-events:none;z-index:1}
+#intro{position:relative;z-index:10;text-align:center;padding:24px;max-width:420px;width:100%;transition:opacity .8s ease}
+#typed-box{min-height:115px;color:#ffd6e7;font-size:16px;line-height:1.65;margin-bottom:28px;text-shadow:0 0 12px rgba(255,77,148,.4)}
+.cursor{display:inline-block;width:2px;height:16px;background:#ff66a3;vertical-align:middle;margin-left:2px;animation:blink .9s infinite}
+@keyframes blink{50%{opacity:0}}
+#open-btn{opacity:0;pointer-events:none;background:rgba(255,77,148,.15);color:#ff85b8;border:1.5px solid #ff4d94;padding:15px 34px;font-size:15px;font-family:inherit;font-weight:700;border-radius:30px;cursor:pointer;box-shadow:0 0 24px rgba(255,77,148,.5);transition:opacity .8s ease,transform .25s ease}
+#open-btn.visible{opacity:1;pointer-events:auto}
+#open-btn:active{background:#ff4d94;color:#050103;transform:scale(1.05)}
+#flower-screen{position:relative;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;opacity:0;transition:opacity 1.2s ease;touch-action:none}
+#top-title{color:#ffe0ec;font-size:16px;letter-spacing:2px;margin-bottom:10px;text-shadow:0 0 12px rgba(255,102,163,.7)}
+#rose-canvas{display:block;max-width:100%}
+#bottom-note{margin-top:10px;padding:0 20px;text-align:center;color:#ffb3d1;font-size:13px;line-height:1.5;opacity:0;transition:opacity 1.6s ease;text-shadow:0 0 10px rgba(255,77,148,.4)}
+#hint{margin-top:8px;font-size:11px;color:rgba(255,179,209,.45);opacity:0;transition:opacity 2s ease}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div id="intro">
+  <div id="typed-box"><span id="typed-text"></span><span class="cursor"></span></div>
+  <button id="open-btn" type="button">Открыть для тебя ✨</button>
+</div>
+<div id="flower-screen">
+  <div id="top-title">для тебя, Катя ❤️<span class="cursor"></span></div>
+  <canvas id="rose-canvas"></canvas>
+  <div id="bottom-note">Ты — мой самый любимый человек.<br>С Новым годом, родная ✨</div>
+  <div id="hint">покрути пальцем ↻</div>
+</div>
+<script>
+var lines=["Катя...","В этом году было много всего,","но главное моё счастье — это ты.","Ты мой самый любимый человек ❤️"];
+var typedEl=document.getElementById('typed-text'),openBtn=document.getElementById('open-btn'),lineIdx=0,charIdx=0;
+function typeWriter(){
+  if(lineIdx<lines.length){
+    if(charIdx<lines[lineIdx].length){typedEl.appendChild(document.createTextNode(lines[lineIdx].charAt(charIdx++)));setTimeout(typeWriter,45)}
+    else{typedEl.appendChild(document.createElement('br'));lineIdx++;charIdx=0;setTimeout(typeWriter,400)}
+  }else setTimeout(function(){openBtn.classList.add('visible')},250);
+}
+setTimeout(typeWriter,400);
+
+var pCanvas=document.getElementById('particles'),pCtx=pCanvas.getContext('2d'),pw=pCanvas.width=innerWidth,ph=pCanvas.height=innerHeight;
+addEventListener('resize',function(){pw=pCanvas.width=innerWidth;ph=pCanvas.height=innerHeight});
+var flakes=[];
+for(var i=0;i<38;i++)flakes.push({x:Math.random()*pw,y:Math.random()*ph,r:1.3+Math.random()*2.2,sy:.45+Math.random()*.85,d:(Math.random()-.5)*.5,a:.25+Math.random()*.65,p:Math.random()>.45});
+function animP(){
+  pCtx.clearRect(0,0,pw,ph);
+  for(var i=0;i<flakes.length;i++){
+    var f=flakes[i];f.y+=f.sy;f.x+=f.d+Math.sin(f.y*.015)*.35;
+    if(f.y>ph+10){f.y=-10;f.x=Math.random()*pw}
+    pCtx.save();pCtx.globalAlpha=f.a;pCtx.fillStyle=f.p?'#ff4d94':'#ffe6f0';pCtx.beginPath();
+    if(f.p)pCtx.ellipse(f.x,f.y,f.r*1.8,f.r*.9,f.y*.03,0,Math.PI*2);else pCtx.arc(f.x,f.y,f.r*.8,0,Math.PI*2);
+    pCtx.fill();pCtx.restore();
+  }
+  requestAnimationFrame(animP);
+}
+animP();
+
+var intro=document.getElementById('intro'),screen=document.getElementById('flower-screen'),rCanvas=document.getElementById('rose-canvas'),rCtx=rCanvas.getContext('2d'),bottomNote=document.getElementById('bottom-note'),hint=document.getElementById('hint');
+var dpr=Math.min(devicePixelRatio||1,2),cw=Math.min(innerWidth-16,420),ch=Math.min(innerHeight*.56,420);
+rCanvas.width=cw*dpr;rCanvas.height=ch*dpr;rCanvas.style.width=cw+'px';rCanvas.style.height=ch+'px';rCtx.scale(dpr,dpr);
+
+var phrase="Катя, ты самая прекрасная • люблю тебя • ",W=64,H=48,cellW=cw/W,cellH=ch/H,fontSize=Math.max(7,Math.floor(cellH*.92));
+var angleY=0,tilt=.72,bloom=0,running=false,autoSpin=.02,dragging=false,lastX=0,lastY=0;
+screen.addEventListener('pointerdown',function(e){dragging=true;lastX=e.clientX;lastY=e.clientY;autoSpin=.005});
+addEventListener('pointermove',function(e){if(!dragging)return;angleY+=(e.clientX-lastX)*.012;tilt=Math.max(.25,Math.min(1.25,tilt+(e.clientY-lastY)*.008));lastX=e.clientX;lastY=e.clientY});
+addEventListener('pointerup',function(){dragging=false;autoSpin=.018});
+
+openBtn.addEventListener('click',function(){
+  if(running)return;running=true;
+  for(var i=0;i<flakes.length;i++)flakes[i].sy*=2.2;
+  setTimeout(function(){for(var i=0;i<flakes.length;i++)flakes[i].sy/=2.2},1400);
+  intro.style.opacity='0';
+  setTimeout(function(){
+    intro.style.display='none';screen.style.display='flex';
+    setTimeout(function(){screen.style.opacity='1';setTimeout(function(){bottomNote.style.opacity='1'},1600);setTimeout(function(){hint.style.opacity='1'},3000)},40);
+    requestAnimationFrame(render);
+  },750);
+});
+
+function render(){
+  if(bloom<1)bloom+=.014;if(!dragging)angleY+=autoSpin;
+  var zBuf=new Float32Array(W*H),lumBuf=new Float32Array(W*H);
+  for(var k=0;k<W*H;k++){zBuf[k]=-999;lumBuf[k]=0}
+  var cosA=Math.cos(angleY),sinA=Math.sin(angleY),cosT=Math.cos(tilt),sinT=Math.sin(tilt);
+  for(var p=0;p<28;p++){
+    var pF=p/28,bTh=p*2.39996323,oT=(.16+Math.pow(pF,1.15)*1.18)*bloom,pS=.26+Math.pow(pF,.85)*.88,pW=.66+pF*.46;
+    for(var u=-1;u<=1;u+=.085)for(var v=0;v<=1;v+=.052){
+      var hW=Math.sin(Math.pow(v,.75)*Math.PI)*pW;if(Math.abs(u)>hW+.05)continue;
+      var cup=(1-(u*u)/(hW*hW+.01))*.22*(1-pF*.3),lip=Math.pow(v,3.2)*.29*pF,lR=(.07+v*pS)-cup+lip,lA=bTh+u*(.58-pF*.12);
+      var x=lR*Math.cos(lA),z=lR*Math.sin(lA),y=v*Math.cos(oT)*1.15-pF*.38-lip*.5-.15;
+      var x1=x*cosA-z*sinA,z1=x*sinA+z*cosA,y2=y*cosT-z1*sinT,z2=y*sinT+z1*cosT;
+      var invZ=1/(2.85-z2),px=Math.floor(W/2+x1*44*invZ*1.35),py=Math.floor(H/2-y2*44*invZ);
+      if(px>=0&&px<W&&py>=0&&py<H){
+        var idx=py*W+px;
+        if(z2>zBuf[idx]){zBuf[idx]=z2;lumBuf[idx]=Math.min(1,(Math.pow(v,1.85)*.78+Math.pow(Math.abs(u)/(hW+.05),2.4)*.38+.12)*(.28+.72*Math.pow(pF,.48))*1.32)}
+      }
+    }
+  }
+  rCtx.clearRect(0,0,cw,ch);rCtx.font='bold '+fontSize+'px Courier New,monospace';rCtx.textAlign='center';rCtx.textBaseline='middle';
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+    var lum=lumBuf[y*W+x];
+    if(lum>.06){
+      var chT=phrase[(y*19+x)%phrase.length];if(chT===' ')continue;
+      var r=Math.floor(90+lum*165),g=Math.floor(8+Math.pow(lum,2.3)*185),b=Math.floor(55+lum*155);
+      rCtx.fillStyle='rgb('+r+','+g+','+b+')';rCtx.shadowColor='rgb('+r+','+g+','+b+')';rCtx.shadowBlur=lum>.72?6:0;
+      rCtx.fillText(chT,(x+.5)*cellW,(y+.5)*cellH);
+    }
+  }
+  requestAnimationFrame(render);
+}
+</script>
+  <script>
+  const navActions = document.querySelector('.top-actions');
+  const flowerBtn = Object.assign(document.createElement('button'), { className: 'pill-btn', textContent: '🌹 Роза' });
+  navActions.appendChild(flowerBtn);
+  flowerBtn.onclick = () => { document.getElementById('flowerPopup').classList.add('open'); running = true; render(); };
+  document.getElementById('hideFlower').onclick = () => { document.getElementById('flowerPopup').classList.remove('open'); };
+</script>
+
+  <div class="modal-box" style="max-width:390px;background:#14030b;border-color:#ff4d94;">
+    <canvas id="flowerPad" width="320" height="320" style="width:100%;touch-action:none;"></canvas>
+    <button class="pill-btn" id="hideFlower" style="width:100%;margin-top:8px;">Закрыть</button>
+  </div>
+</div>
+
 </body>
 </html>
